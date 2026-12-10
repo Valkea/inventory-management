@@ -519,8 +519,9 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: 1.5rem;
-  font-size: 0.875rem;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
 }
 
 .legend-item {
@@ -569,6 +570,7 @@ export default {
 }
 
 .bar-group-revenue {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -610,12 +612,13 @@ export default {
 }
 
 .chart-container {
-  padding: 1.5rem 0;
+  padding: var(--space-6) 0;
+  overflow-x: auto;
 }
 
 .bar-chart {
   display: flex;
-  gap: 1.5rem;
+  gap: var(--space-4);
   height: 350px;
 }
 
@@ -631,6 +634,7 @@ export default {
 
 .chart-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -638,6 +642,7 @@ export default {
 }
 
 .bar-group {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -694,7 +699,7 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -723,7 +728,7 @@ export default {
 
 .category-amount {
   font-weight: 700;
-  color: #2563eb;
+  color: var(--color-accent);
   font-size: 1.125rem;
 }
 
@@ -737,7 +742,7 @@ export default {
 
 .category-bar {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
   border-radius: 4px;
   transition: width 0.6s ease;
 }
@@ -817,7 +822,7 @@ export default {
 }
 
 .transactions-table tbody tr.clickable-row:hover {
-  background: #eff6ff;
+  background: var(--color-accent-soft);
 }
 
 .transaction-id {
