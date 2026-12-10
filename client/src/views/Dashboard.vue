@@ -147,7 +147,7 @@
               <div v-for="cat in categoryData" :key="cat.name" class="h-bar-item">
                 <div class="h-bar-label">{{ translateCategory(cat.name) }}</div>
                 <div class="h-bar-container">
-                  <div class="h-bar" :style="{ width: (cat.value / maxCategoryValue * 100) + '%', background: cat.color }">
+                  <div class="h-bar" :class="{ 'is-narrow': cat.value / maxCategoryValue < 0.3 }" :style="{ width: (cat.value / maxCategoryValue * 100) + '%', background: cat.color }">
                     <span class="h-bar-value">{{ selectedCurrency === 'JPY' ? formatCurrency(cat.value, selectedCurrency) : `$${(cat.value / 1000).toFixed(1)}K` }}</span>
                   </div>
                 </div>
@@ -727,12 +727,6 @@ export default {
 </script>
 
 <style scoped>
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
 
 .header-meta {
   font-size: 0.813rem;
@@ -754,8 +748,46 @@ export default {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 1023px) {
+  .kpi-grid > .kpi-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 3 + 2 split on mid widths, one row of 5 on wide screens */
+@media (min-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .kpi-grid > .kpi-card {
+    grid-column: span 2;
+  }
+
+  .kpi-grid > .kpi-card:nth-child(n+4) {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 1440px) {
+  .kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .kpi-grid > .kpi-card,
+  .kpi-grid > .kpi-card:nth-child(n+4) {
+    grid-column: auto;
+  }
 }
 
 .kpi-card {
@@ -778,7 +810,7 @@ export default {
 }
 
 .kpi-value {
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 0.5rem;
@@ -801,7 +833,7 @@ export default {
 
 .kpi-progress {
   height: 100%;
-  background: #3b82f6;
+  background: var(--color-accent);
   border-radius: 3px;
   transition: width 0.6s ease;
 }
@@ -812,9 +844,13 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.chart-card {
+  min-width: 0;
 }
 
 .chart-card.full-width {
@@ -980,10 +1016,11 @@ export default {
   height: 32px;
   background: #f8fafc;
   border-radius: 6px;
-  overflow: hidden;
 }
 
 .h-bar {
+  position: relative;
+  border-radius: 6px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -996,6 +1033,15 @@ export default {
   font-size: 0.813rem;
   font-weight: 700;
   color: white;
+  white-space: nowrap;
+}
+
+/* Bar too short for its label: render the label to the right of the bar */
+.h-bar.is-narrow .h-bar-value {
+  position: absolute;
+  left: 100%;
+  margin-left: var(--space-2);
+  color: var(--color-text);
 }
 
 .line-chart {
@@ -1109,7 +1155,7 @@ export default {
 }
 
 .clickable-row:hover {
-  background: #eff6ff !important;
+  background: var(--color-accent-soft) !important;
 }
 
 /* Tasks Card Styles */
@@ -1248,14 +1294,14 @@ export default {
 }
 
 .po-button.create {
-  background: #3b82f6;
+  background: var(--color-accent);
   color: white;
 }
 
 .po-button.create:hover {
-  background: #2563eb;
+  background: var(--color-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3);
 }
 
 .po-button.view {
@@ -1267,5 +1313,39 @@ export default {
   background: #475569;
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(100, 116, 139, 0.3);
+}
+
+@media (max-width: 1199px) {
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Narrow cards: stack label above bar so the bar keeps room for its value */
+  .h-bar-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .h-bar-label {
+    width: auto;
+    min-width: 0;
+  }
+
+  .h-bar-container {
+    flex: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .charts-grid,
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donut-chart {
+    flex-wrap: wrap;
+    gap: var(--space-6);
+  }
 }
 </style>
